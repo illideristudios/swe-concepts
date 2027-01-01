@@ -1,0 +1,171 @@
+/* Portfolio design system — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --paper: #030305; /* Page ground, everywhere. Also the text colour on accent and on ink fills. */
+  --ink: #dddce4; /* Primary text on paper, panel and hover (15.1:1 on paper). As a fill it means selected or in scope, with paper text. */
+  --muted: #a09dab; /* Secondary text, section labels, source links on paper, panel and hover (6.8:1 or better). */
+  --rule: #23212b; /* Hairlines between rows and sections, and panel edges. Decorative only at 1.3:1; never the sole edge of a control. */
+  --ruby: #ed173b; /* Tone for the portfolio home page only. 4.70:1 on paper, 4.46:1 on panel. */
+  --accent: var(--sapphire); /* The page's gem: links, hover, focus ring, range thumbs, text selection, primary button. Set by data-tone. Sapphire without it; ruby on the portfolio home page only. */
+  --accent-soft: var(--sapphire-soft); /* Addition (not in the portfolio). Accent text under 24px on panel; hover fill of the primary button. Set by data-tone. */
+  --on-accent: var(--paper); /* Text on accent, in every tone (4.70:1 or better). From the portfolio's ::selection pair. */
+  --control: #09070dde; /* Fill of small controls that may sit over the hero matter. */
+  --control-ink: #bdb8c5; /* Text in small controls (10:1 on control). Brightens to ink on hover. */
+  --control-rule: #302b38; /* Border of labelled buttons and readouts. 1.5:1, so the label must carry the control. */
+  --control-rule-strong: #655b70; /* Hover border of buttons; resting border of inputs, checkboxes and unlabelled controls (3.2:1 on paper, 3.06:1 on panel). */
+  --panel: #0d0b12fa; /* Raised surface: tool panels, dialogs, notices. Always with a rule border. */
+  --hover: var(--stone-800); /* Addition (not in the portfolio). Row, tab and chip hover on paper or panel. Reuses a stone facet. */
+  --scrim: #030305cc; /* Addition (not in the portfolio). Behind a dialog. Paper at 80 percent; no blur. */
+  --portrait: #1a140e; /* Ink of the hair-and-beard mark, at 65 percent opacity. Atmosphere, not information (1.1:1). */
+  --glow-violet: #2910582d; /* Hero ground only: radial glow, right of centre. */
+  --glow-ruby: #42091916; /* Hero ground only: radial glow, lower left. */
+  --ruby-100: #ffe5ee; /* Ruby facet: the glint. Only inside a drawn ruby. */
+  --ruby-300: #ff6282; /* Ruby facet. Also the soft ruby tone (6.8:1 on panel). */
+  --ruby-400: #ff315c; /* Ruby facet. */
+  --ruby-500: #fa2451; /* Ruby facet. */
+  --ruby-700: #b90730; /* Ruby facet. */
+  --ruby-900: #6c031d; /* Ruby facet. */
+  --ruby-950: #56051e; /* Ruby facet: the deepest cut. */
+  --ruby-glow: #ff244f8a; /* Glow around a drawn ruby. Never around controls or text. */
+  --stone-400: #75757f; /* Stone facet: the lit face. As text only on paper (4.52:1). */
+  --stone-500: #55545f; /* Stone facet. */
+  --stone-600: #383841; /* Stone facet. */
+  --stone-700: #25252e; /* Stone facet. */
+  --stone-800: #17161d; /* Stone facet; also the hover surface. */
+  --stone-900: #0d0d12; /* Stone facet: the shadow side. */
+  --amethyst: #8f61ff; /* Addition (not in the portfolio). Tone. The portfolio's violet room light. 5.2:1 on paper, 4.96:1 on panel. */
+  --amethyst-soft: #b79bff; /* Addition (not in the portfolio). accent-soft in the amethyst tone. */
+  --sapphire: #2b83ff; /* Addition (not in the portfolio). Tone. 5.7:1 on paper, 5.4:1 on panel. */
+  --sapphire-soft: #76b4ff; /* Addition (not in the portfolio). accent-soft in the sapphire tone. */
+  --emerald: #10c48a; /* Addition (not in the portfolio). Tone. 9:1 on paper, 8.6:1 on panel. */
+  --emerald-soft: #5fe3b5; /* Addition (not in the portfolio). accent-soft in the emerald tone. */
+  --tourmaline: #b3dc5e; /* Addition (not in the portfolio). Two-colour tone: the green. 13:1 on paper, 12.4:1 on panel. */
+  --tourmaline-pink: #f43096; /* Addition (not in the portfolio). Two-colour tone: the pink, used as accent-soft. 5.6:1 on paper, 5.3:1 on panel. */
+  --alexandrite: #3ebfcb; /* Addition (not in the portfolio). Two-colour tone: the teal. 9.3:1 on paper, 8.9:1 on panel. */
+  --alexandrite-violet: #c034ff; /* Addition (not in the portfolio). Two-colour tone: the violet, used as accent-soft. 5.1:1 on paper, 4.8:1 on panel. */
+  --data-1: var(--sapphire-soft); /* Addition (not in the portfolio). First series, positive values, the followed item. The page's gem, set by data-tone. */
+  --data-2: #fff7f0; /* Addition (not in the portfolio). Second series. The portfolio's warm key light; differs from data-1 in lightness as well as hue. */
+  --data-3: var(--tourmaline); /* Addition (not in the portfolio). Third series and negative values. A different colour in each tone. */
+  --data-4: var(--amethyst); /* Addition (not in the portfolio). Fourth series. Set by data-tone. */
+  --data-context: var(--stone-400); /* Addition (not in the portfolio). Everything that is not the subject: other tokens, gridline labels, baselines. Marks only on panel. */
+  --ok: #a4ecd4; /* Addition (not in the portfolio). Target band or success, always with a word. Differs from accent by 3.2:1 in lightness. Do not pair with data-2. */
+  --warn: #ff7a3d; /* Addition (not in the portfolio). Past the target, unsaved changes. Close to danger. Always with a word. */
+  --danger: var(--ruby-300); /* Addition (not in the portfolio). Delete and error text on paper or panel. Always with a word: ruby alone does not mean danger here. */
+  --shadow-panel: 0 10px 50px #0009; /* Panels that float over content. Panels in the page flow have none. */
+  --shadow-ruby: 0 0 2px #ff244f8a; /* Drop-shadow filter for a drawn ruby. Put it on a wrapper: on the clipped ruby itself the glow is cut off. */
+}
+:root {
+  --space-6: 6px; /* Between buttons in a set; chips in a flow. */
+  --space-8: 8px; /* Between chrome controls; title to arrow. */
+  --space-12: 12px; /* Inside a panel between a rule and its text; table cells. */
+  --space-14: 14px; /* Between stacked range controls. */
+  --space-20: 20px; /* Panel padding; list title padding; label to list. */
+  --space-24: 24px; /* Section label to its list; smallest page gutter. */
+  --space-40: 40px; /* Addition, from the unused tiles study. Between blocks inside one section. */
+  --space-64: 64px; /* Smallest page end; between sections in an app page. */
+  --space-140: 140px; /* Largest page end. */
+  --control-y: 7px; /* Vertical padding of a button or readout. */
+  --control-x: 11px; /* Horizontal padding of a button or readout. */
+  --radius-control: 3px; /* Buttons, readouts, inputs, chips, table cells. */
+  --radius-panel: 8px; /* Panels, dialogs, notices. */
+  --radius-pill: 30px; /* Actions inside a panel. Nothing else is round. */
+  --gutter: clamp(24px,5vw,80px); /* Page side padding. Every page. */
+  --content-max: 1600px; /* Widest content column, centred. */
+  --measure: 68ch; /* Addition. Longest line of explanatory prose. */
+  --display-size: clamp(64px,min(18vw,28svh),220px); /* Fluid size of display. */
+  --page-title-size: clamp(32px,4.5vw,58px); /* Addition, from the unused tiles study. Fluid size of page-title. */
+  --title-size: clamp(21px,3vw,32px); /* Fluid size of title. */
+  --section-end: clamp(64px,10vw,140px); /* Padding under the last section. */
+  --row-height: 90px; /* Minimum height of a project row. */
+  --control-height: 32px; /* Addition. Minimum height of controls in app pages. */
+  --touch-height: 44px; /* Addition. Minimum height of controls on a coarse pointer. */
+  --font-sans: "Space Grotesk", Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+  --text-display: 700 220px/1.02 var(--font-sans); /* The name, on the portfolio hero, once. Fluid: use display-size (64 to 220px). Kerning off. */
+  --text-page-title: 500 58px/1.1 var(--font-sans); /* Addition, from the tiles study. The h1 of an app page. Fluid: use page-title-size (32 to 58px). */
+  --text-title: 500 32px/1.2 var(--font-sans); /* Project names and section titles. Fluid: use title-size (21 to 32px). */
+  --text-panel-title: 700 20px/1.6 var(--font-sans); /* Heading of a panel, dialog or map category. */
+  --text-body: 400 16px/1.6 var(--font-sans); /* Prose. Hold it to the measure token. */
+  --text-body-small: 400 14px/1.6 var(--font-sans); /* Addition, from the tiles study. Prose inside panels, chips, field text. */
+  --text-label: 400 11px/1.5 var(--font-mono); /* Section labels and column heads. Set in uppercase by CSS, written in sentence case. */
+  --text-source: 400 11px/1.5 var(--font-mono); /* Source links, captions, legends, axis labels. */
+  --text-control: 400 10px/1.4 var(--font-mono); /* Buttons and readouts on the portfolio. Sentence case. App pages use value. */
+  --text-value: 400 13px/1.45 var(--font-mono); /* Addition. Live numbers, tokens, table cells, app buttons. Tabular figures. */
+  --text-symbol: 400 40px/1 var(--font-mono); /* Addition, sized from Concepts. Formula symbols. Greek is always mono: Space Grotesk has no Greek. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 220px;
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 58px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.panel-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.6;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.body-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+.source {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.control {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0em;
+}
+.symbol {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0em;
+}

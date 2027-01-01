@@ -1,21 +1,15 @@
 // Learning series: one panel per step of the backward pass, then the update and the training loop.
 import { createScene } from '../../src/space.js';
+import { C, FONT, fade, fill, textOn, el, esc, btn, chip, trow, legend, tabs, choose, stillness } from '../../src/ui.js';
 import { CFG, PARAMS, SEED, LINES, init, learn, sgd, meanGrad, dims, silu, siluPrime, tokenize, sentences } from './tiny.js';
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const l2 = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0));
 const fmt = (x) => { if (!Number.isFinite(x)) return '—'; const a = Math.abs(x); if (a !== 0 && (a < 0.001 || a >= 1000)) return x.toExponential(2); return x.toFixed(4); };
 const argmax = (p) => { let m = 0; for (let i = 1; i < p.length; i++) if (p[i] > p[m]) m = i; return m; };
 const argmaxAbs = (a) => { let m = 0; for (let i = 1; i < a.length; i++) if (Math.abs(a[i]) > Math.abs(a[m])) m = i; return m; };
 
-const BASE = [10, 13, 16], TEAL = [63, 197, 189], ORANGE = [255, 159, 69];
-const C = { accent: '#3fc5bd', high: '#ff9f45', ok: '#4fc98a', crit: '#ff6b63' };
-const mixv = (to, t) => BASE.map((x, i) => x + (to[i] - x) * t);
-const mix = (to, t) => `rgb(${mixv(to, t).map(Math.round)})`;
-
-const COLS = ['#3fc5bd', '#ff9f45', '#4fc98a', '#e8c44a', '#ff6b63', '#b07a8a'];
+const COLS = [C.data1, C.data2, C.data3, C.data4, C.sapphire, C.pink];
 const RUN = 40;
 
 let lines = LINES.slice();
@@ -44,7 +38,7 @@ const STAGES = [
   ['MLP', 'SwiGLU, and a closed gate blocks the gradient', 'The MLP hidden unit is silu(gate) times up. The product rule splits the incoming gradient across the gate and the up projection. The three bars are the unit with the largest gradient. A nearly closed gate stops the gradient, so that unit’s up-gradient stays small.'],
   ['Attention', 'The attention gradient says which earlier word should count', 'Attention mixes the tokens already read. The weights are a softmax, and the gradient on a weight says whether the loss wants that earlier token up-weighted or down-weighted. Future tokens are masked, so their gradient stays zero.'],
   ['Embed', 'Tied embeddings add both gradients into one row', 'The embedding row for this token receives the gradient from the lookup, after attention and the residual. It also receives the unembed gradient from every position that scored this word. Tied weights add those two gradients into the update.'],
-  ['Step', 'One parameter, four gradients', 'These bars are the gradient of a single parameter, the entry where the sentences disagree most. Orange is a negative gradient. Gradient descent adds to that weight, because the update is weight minus learning rate times gradient. Teal is a positive gradient, so the weight shrinks. Train all applies the mean gradient. Train this sentence applies only that sentence’s gradient.'],
+  ['Step', 'One parameter, four gradients', 'These bars are the gradient of a single parameter, the entry where the sentences disagree most. Gradient descent adds to a weight with a negative gradient, because the update is weight minus learning rate times gradient. A weight with a positive gradient shrinks. Train all applies the mean gradient. Train this sentence applies only that sentence’s gradient.'],
   ['Train', 'The mean gradient is what fits the training set', 'Forty steps of gradient descent on one sentence fit that sentence, and any next-word pair it shares with another. The sentences left out stay near the loss of a uniform guess. Forty steps on the mean gradient fit every sentence. Adding a sentence reinitializes the weights, because new words add embedding rows.'],
 ];
 
@@ -120,14 +114,14 @@ function addPicture(names, parts, mark) {
 function withPath(nodes) {
   return [
     el('p', 'note', `Gradient of “${esc(word(q))}” in “${esc(sents[si].words.join(' '))}”. Backpropagation walks it from the logits to the embedding.`),
-    legend(),
+    key(),
     ...nodes,
   ];
 }
 
 const labelsOf = () => tok.words.map((w, i) => [w, String(i)]);
 const note = (html) => el('p', 'note mono', html);
-const legend = () => el('div', 'legend', `<span><i style="background:${C.high}"></i>negative gradient, descent increases it</span><span><i style="background:${C.accent}"></i>positive gradient, descent decreases it</span>`);
+const key = () => legend([[C.data3, 'negative gradient, descent increases it'], [C.data1, 'positive gradient, descent decreases it']]);
 const section = (title, desc) => el('div', 'controls', `<span class="step-name">${esc(title)}</span><span class="muted small">${esc(desc)}</span>`);
 
 function heat(at, n, title, signed) {
@@ -139,21 +133,20 @@ function heat(at, n, title, signed) {
   tok.words.forEach((w) => hd.append(el('div', 'hd', esc(w))));
   g.append(hd);
   for (let i = 0; i < n; i++) {
-    const r = el('div', 'heat-r'), b = el('button', 'rowbtn' + (i === q ? ' on' : ''), esc(word(i)));
+    const r = el('div', 'heat-r'), b = el('button', 'rowbtn', esc(word(i))); b.setAttribute('aria-pressed', i === q);
     b.onclick = () => { q = i; render(); };
     r.append(b);
     for (let j = 0; j < n; j++) {
       const c = el('div', 'hc');
-      if (j > i) c.style.background = 'var(--sunk)';
+      if (j > i) c.style.background = 'none';
       else if (!signed) {
         const v = at[i * n + j];
         c.textContent = v >= 0.05 ? (v > 0.995 ? '1' : v.toFixed(2).slice(1)) : '';
-        c.style.background = mix(TEAL, Math.sqrt(v));
-        c.style.color = v > 0.45 ? '#0a0d10' : 'var(--fg)';
+        c.style.background = fill(Math.sqrt(v));
+        c.style.color = textOn(Math.sqrt(v));
       } else {
         const v = at[i * n + j], t = Math.sqrt(Math.min(1, Math.abs(v) / m));
-        c.style.background = mix(v >= 0 ? TEAL : ORANGE, t);
-        c.style.color = t > 0.55 ? '#0a0d10' : 'var(--fg)';
+        c.style.background = fill(v >= 0 ? t : -t);
       }
       r.append(c);
     }
@@ -166,9 +159,9 @@ function heat(at, n, title, signed) {
 }
 
 function headChips() {
-  const row = el('div', 'chips');
+  const row = el('div', 'pf-chips');
   for (let h = 0; h < W.cfg.heads; h++) {
-    const b = el('button', 'chip small' + (h === head ? ' on' : ''), 'head ' + h);
+    const b = chip(h === head, 'head ' + h);
     b.onclick = () => { head = h; render(); };
     row.append(b);
   }
@@ -183,7 +176,7 @@ function lossPanel() {
     const last = p.target < 0;
     const guess = argmax(p.prob), hit = !last && guess === p.target;
     const pTrue = last ? 0 : p.prob[p.target];
-    const r = el('button', 'tr' + (i === q ? ' on' : ''), `<span class="mono" style="flex:0 0 36px">${i}</span><span class="mono" style="flex:1">${esc(word(i))}</span><span class="mono" style="flex:1">${last ? '—' : esc(tok.vocab[p.target])}</span><span class="mono" style="flex:1;color:${last ? 'inherit' : hit ? C.ok : C.crit}">${esc(tok.vocab[guess])}</span><div class="bar"><i style="width:${last ? 0 : pTrue * 100}%"></i></div><span class="num">${last ? '—' : fmt(p.ce)}</span>`);
+    const r = trow('button', i === q, `<span class="mono" style="flex:0 0 36px">${i}</span><span class="mono" style="flex:1">${esc(word(i))}</span><span class="mono" style="flex:1">${last ? '—' : esc(tok.vocab[p.target])}</span><span class="mono" style="flex:1">${esc(tok.vocab[guess])}${hit ? ' <span class="right">correct</span>' : ''}</span><div class="bar"><i style="width:${last ? 0 : pTrue * 100}%"></i></div><span class="num">${last ? '—' : fmt(p.ce)}</span>`);
     r.onclick = () => { q = i; render(); };
     t.append(r);
   });
@@ -278,7 +271,7 @@ function attentionPanel() {
   const take = (src) => Float64Array.from({ length: q + 1 }, (_, j) => src[q * n + j]);
   return withPath([
     headChips(),
-    el('p', 'note', `Query “${esc(word(q))}”, head ${head}. Rows attend to columns. Cells above the diagonal are masked. Orange is a negative gradient, teal a positive one.`),
+    el('p', 'note', `Query “${esc(word(q))}”, head ${head}. Rows attend to columns. Cells above the diagonal are masked.`),
     heat(at, n, 'Attention weights', false),
     heat(da, n, '∂loss / ∂attention weight', true),
     heat(ds, n, '∂loss / ∂score', true),
@@ -305,7 +298,7 @@ function projectPanel() {
   tok.vocab.forEach((w, v) => {
     const lu = l2(tape.dEmbedLookup.subarray(v * d, (v + 1) * d));
     const un = l2(tape.dEmbedUnembed.subarray(v * d, (v + 1) * d));
-    table.append(el('div', 'tr' + (v === id ? ' on' : ''), `<span class="mono" style="flex:1">${esc(w)}</span><div class="bar"><i style="width:${lu / scale * 100}%"></i></div><span class="num">${fmt(lu)}</span><div class="bar"><i style="width:${un / scale * 100}%;background:${C.high}"></i></div><span class="num">${fmt(un)}</span>`));
+    table.append(trow('div', v === id, `<span class="mono" style="flex:1">${esc(w)}</span><div class="bar"><i style="width:${lu / scale * 100}%"></i></div><span class="num">${fmt(lu)}</span><div class="bar"><i style="width:${un / scale * 100}%;background:${C.data2}"></i></div><span class="num">${fmt(un)}</span>`));
   });
   return withPath([
     el('p', 'note', `Query and key gradients are shown after RoPE and before it. The inverse rotation uses angle ${fmt(angle)} on pair (0, ${dh / 2}) of head 0.`),
@@ -350,7 +343,7 @@ function biggestSplit() {
 function pullRow(label, value, max, on) {
   const t = max ? Math.min(1, Math.abs(value) / max) * 100 : 0;
   const neg = value < 0 ? t : 0, pos = value > 0 ? t : 0;
-  return el('div', 'tr' + (on ? ' on' : ''), `<span class="mono clip">${esc(label)}</span><div class="signed"><div class="half neg"><i style="width:${neg}%"></i></div><div class="half pos"><i style="width:${pos}%"></i></div></div><span class="num">${fmt(value)}</span>`);
+  return trow('div', on, `<span class="mono clip">${esc(label)}</span><div class="signed"><div class="half neg"><i style="width:${neg}%"></i></div><div class="half pos"><i style="width:${pos}%"></i></div></div><span class="num">${fmt(value)}</span>`);
 }
 
 function stepPanel() {
@@ -365,13 +358,13 @@ function stepPanel() {
   sents.forEach((s, i) => t.append(pullRow(s.words.join(' '), pulls[i], max, i === si)));
   t.append(pullRow('mean', mean, max, false));
   const actions = el('div', 'row');
-  const one = el('button', 'btn', 'Step this sentence');
-  const all = el('button', 'btn pri', 'Step all');
+  const one = btn('Step this sentence');
+  const all = btn('Step all', true);
   one.onclick = () => steps(1, false);
   all.onclick = () => steps(1, true);
   actions.append(one, all);
   return [
-    el('p', 'note', `Orange is a negative gradient, so gradient descent increases the weight. Teal is a positive gradient, so the weight decreases. The update subtracts learning rate times the gradient. Train all uses the mean.`),
+    el('p', 'note', `A bar to the left is a negative gradient, so gradient descent increases the weight. A bar to the right is a positive gradient, so the weight decreases. The update subtracts learning rate times the gradient. Train all uses the mean.`),
     t,
     note(`${esc(cellName(spot.key, spot.i))}: ${fmt(w)} − ${fmt(rate)} × ${fmt(mean)} = ${fmt(w - rate * mean)} if the step uses every sentence.`),
     actions,
@@ -380,12 +373,9 @@ function stepPanel() {
 
 function chart(rows) {
   const w = 960, h = 220, pad = 16;
-  const c = el('canvas');
+  const c = el('canvas', 'cv curve');
   c.width = w; c.height = h;
-  c.style.width = '100%'; c.style.height = '180px';
-  c.style.background = 'var(--sunk)';
-  c.style.border = '1px solid var(--rule)';
-  c.style.borderRadius = '3px';
+  c.setAttribute('aria-label', 'Loss of each sentence after every gradient step.');
   const g = c.getContext('2d');
   if (rows.length < 2) return c;
   let mx = 0.5;
@@ -406,21 +396,17 @@ function chart(rows) {
 
 function trainPanel() {
   const row = el('div', 'row');
-  const one = el('button', 'btn', 'Train this sentence');
-  const all = el('button', 'btn pri', 'Train all');
+  const one = btn('Train this sentence');
+  const all = btn('Train all', true);
   one.onclick = () => steps(RUN, false);
   all.onclick = () => steps(RUN, true);
   row.append(one, all);
   const stepsDone = hist.length - 1;
-  const legendRow = el('div', 'legend');
-  sents.forEach((s, i) => {
-    const sw = el('span');
-    sw.innerHTML = `<i style="background:${COLS[i % COLS.length]}"></i>${esc(s.words.join(' '))}`;
-    legendRow.append(sw);
-  });
+  const figure = el('figure', 'pf-chart');
+  figure.append(chart(hist), legend(sents.map((s, i) => [COLS[i % COLS.length], s.words.join(' '), 'height:2px;border:0'])));
   const curve = hist.length < 2
     ? [el('p', 'note', 'A line per sentence appears after the first step. Each line is that sentence’s loss.')]
-    : [chart(hist), legendRow];
+    : [figure];
   return [
     el('p', 'note', `${stepsDone} gradient step${stepsDone === 1 ? '' : 's'} so far. Mean loss ${fmt(meanLoss())}. Training this sentence fits “${esc(sents[si].words.join(' '))}”, and any next-word pair another sentence shares. Training all of them applies the mean gradient.`),
     row,
@@ -444,35 +430,35 @@ function evalAll() {
 }
 
 function corpus() {
-  const box = el('div', 'sents');
-  sents.forEach((s, i) => {
-    const row = el('div', 'sent' + (i === si ? ' on' : ''));
-    const lab = el('button', 'chip small' + (i === si ? ' on' : ''), String(i + 1));
+  $('corpus').replaceChildren(...sents.map((s, i) => {
+    const row = el('li', 'pf-token-row'), toks = el('div', 'pf-chips');
+    const lab = chip(i === si, String(i + 1));
+    lab.setAttribute('aria-label', `Sentence ${i + 1}`);
     lab.onclick = () => { si = i; q = Math.min(q, s.words.length - 1); focus(); render(); };
-    const toks = el('div', 'toks');
     s.words.forEach((w, j) => {
       const p = tapes[i].pos[j], last = p.target < 0;
       const hit = !last && argmax(p.prob) === p.target;
       const prob = last ? 0 : p.prob[p.target];
-      const b = el('button', 'tok' + (i === si && j === q ? ' on' : ''), `<span>${esc(w)}</span>${last ? '' : `<span class="meter"><i style="width:${(prob * 100).toFixed(1)}%;background:${hit ? C.ok : C.high}"></i></span>`}`);
+      const b = chip(i === si && j === q, `${esc(w)}${last ? '' : `<span class="pf-bar" style="--at:${(prob * 100).toFixed(1)}%;--series:${hit ? C.ok : C.context}"><i></i></span>`}`);
+      b.dataset.meter = '';
+      if (!last) b.setAttribute('aria-label', `${w}, next word ${s.words[j + 1]} ${Math.round(prob * 100)}%, ${hit ? 'correct' : 'incorrect'} top guess`);
       b.onclick = () => { si = i; q = j; focus(); render(); };
       toks.append(b);
     });
     row.append(lab, toks);
     if (sents.length > 1) {
-      const x = el('button', 'chip small', '×');
-      x.title = 'Remove sentence';
+      const x = btn('×');
+      x.setAttribute('aria-label', `Remove sentence ${i + 1}`);
       x.onclick = () => drop(i);
       row.append(x);
     }
-    box.append(row);
-  });
-  $('corpus').replaceChildren(box);
+    return row;
+  }));
 }
 
 function render() {
   $('lrText').textContent = lr().toFixed(2);
-  [...$('tabs').children].forEach((b, i) => b.classList.toggle('on', i === stage));
+  choose($('tabs'), 'aria-selected', stage);
   $('stageTitle').textContent = STAGES[stage][1];
   $('stageText').textContent = STAGES[stage][2];
   $('lossNow').textContent = fmt(meanLoss());
@@ -570,33 +556,33 @@ function world(p) {
 
 function drawHill({ g, proj, line }) {
   if (!walk) return;
-  g.font = '10px "IBM Plex Mono", monospace';
-  g.fillStyle = '#66727c';
+  g.font = FONT;
+  g.fillStyle = C.muted;
   [['gradient', [1.4, 0, 0]], ['loss', [0, 1.4, 0]], ['later steps', [0, 0, 1.4]]].forEach(([name, v]) => {
-    line(v.map((x) => -x), v, '#232c33', 1);
+    line(v.map((x) => -x), v, C.ruleStrong, 1);
     const p = proj(v);
     g.fillText(name, p.x + 4, p.y - 4);
   });
   const y0 = (0 - 0.5) * 1.6;
   for (let i = 0; i <= 4; i++) {
     const t = -1.2 + i * 0.6;
-    line([t, y0, -1.2], [t, y0, 1.2], '#232c33', 1);
-    line([-1.2, y0, t], [1.2, y0, t], '#232c33', 1);
+    line([t, y0, -1.2], [t, y0, 1.2], C.rule, 1);
+    line([-1.2, y0, t], [1.2, y0, t], C.rule, 1);
   }
   const shown = walk.pts.slice(0, -1);
   shown.push(walk.marker);
   shown.forEach((p) => {
     const t = (p.z - walk.box.z0) / (walk.box.z1 - walk.box.z0);
     const [x, , z] = world(p);
-    line([x, y0, z], world(p), `rgba(255,159,69,${0.25 + 0.55 * t})`, 1);
+    line([x, y0, z], world(p), fade(C.context, 0.25 + 0.55 * t), 1);
   });
-  for (let i = 1; i < shown.length; i++) line(world(shown[i - 1]), world(shown[i]), '#3fc5bd', 2);
+  for (let i = 1; i < shown.length; i++) line(world(shown[i - 1]), world(shown[i]), C.data1, 2);
   const m = proj(world(walk.marker));
   g.beginPath();
   g.arc(m.x, m.y, 6 * m.k, 0, 7);
-  g.fillStyle = '#e8edf1';
+  g.fillStyle = C.ink;
   g.fill();
-  g.strokeStyle = '#3fc5bd';
+  g.strokeStyle = C.data1;
   g.lineWidth = 2;
   g.stroke();
 }
@@ -625,7 +611,7 @@ async function steps(n, all) {
     hist.push(tapes.map((t) => t.loss));
     pushStep(g, rate);
     const to = walk.pts[walk.pts.length - 1];
-    const frames = 6;
+    const frames = stillness.matches ? 1 : 6;
     for (let f = 1; f <= frames; f++) {
       const t = f / frames;
       walk.marker = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t };
@@ -638,16 +624,13 @@ async function steps(n, all) {
   render();
 }
 
-STAGES.forEach(([name], i) => {
-  const b = el('button', 'tab', `<i>${i + 1}</i>${esc(name)}`);
-  b.onclick = () => { stage = i; render(); };
-  $('tabs').append(b);
-});
+tabs($('tabs'), STAGES.map((x) => x[0]), (i) => { stage = i; render(); });
 $('reset').onclick = reset;
 $('add').onsubmit = (e) => { e.preventDefault(); addLine($('sentence').value); };
 $('trainOne').onclick = () => steps(RUN, false);
 $('trainAll').onclick = () => steps(RUN, true);
 $('lr').oninput = () => render();
 const hill = createScene($('hill'), drawHill);
+$('resetView').onclick = () => hill.reset();
 function paint() { hill.redraw(); }
 reset();

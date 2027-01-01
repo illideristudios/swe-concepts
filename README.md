@@ -49,6 +49,15 @@ A supermarket with several registers, and the same people in two layouts. A line
 
 Served at <http://localhost:5391/queue/>.
 
+## Design
+
+All three pages use the portfolio design system in the alexandrite tone.
+
+- `transformers/design/` holds unedited copies of its `tokens.css` and `components/bundle.css`. Copy them again to update.
+- `transformers/style.css` holds only what the system does not cover.
+- `transformers/src/ui.js` reads the tokens for canvases and builds the shared elements. No script repeats a colour.
+- To change the gem, set `data-tone` on `body` in each page and replace `transformers/favicon.svg`.
+
 ## License
 
 MIT license. See [LICENSE](LICENSE). The downloaded SmolLM2-135M weights carry an Apache-2.0 license from Hugging Face.
