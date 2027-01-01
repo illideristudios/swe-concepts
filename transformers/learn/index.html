@@ -5,68 +5,74 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/bundle.css">
 <link rel="stylesheet" href="../style.css">
 <script type="module" src="src/app.js"></script>
 </head>
-<body>
-<main class="page">
+<body class="pf" data-tone="alexandrite">
+<main class="pf-page">
 
-  <header class="head">
-    <div class="head-row">
-      <h1>Learning</h1>
-      <span class="mono-id" id="spec">1 layer · d=16 · 2 heads · tied embeddings</span>
-      <a class="mono-id" href="../">Transformer</a>
-    </div>
-    <p class="muted">The model reads a word and guesses the next one. The bar is the probability of the true next word. The point’s height is the loss: how wrong those guesses are, as cross-entropy. Each step follows the gradient, the direction that lowers the loss, and moves a distance set by the learning rate. That update is gradient descent. Train all uses the mean gradient of every sentence. Train this sentence uses only that sentence’s gradient, so the other bars stay short. The tabs are backpropagation: the same gradient, walked from the logits back to the embedding. The <a href="../">Transformer</a> page runs a published model forward and does not train.</p>
+  <header class="pf-header">
+    <nav class="pf-nav" aria-label="Concepts"><a href="../">Transformer</a><a href="./" aria-current="page">Learning</a><a href="../queue/">Queues</a></nav>
+    <h1 class="pf-page-title">Learning<span class="pf-ruby" aria-hidden="true"></span></h1>
+    <p class="pf-source" id="spec">1 layer · d=16 · 2 heads · tied embeddings</p>
+    <p class="pf-prose">The model reads a word and guesses the next one. Each bar is the probability of the true next word. The loss is how wrong those guesses are, as cross-entropy. Training lowers it one step at a time.</p>
   </header>
 
-  <section id="ctx" class="panel" style="padding:12px;display:flex;flex-direction:column;gap:12px">
-    <div class="spread">
-      <span class="lbl">Loss <span id="lossNow" class="step-name">—</span></span>
-      <div class="legend">
-        <span><i style="background:var(--ok)"></i>true next word is the top guess</span>
-        <span><i style="background:var(--high)"></i>a different word is</span>
-        <span>width is its probability</span>
-      </div>
+  <section id="ctx" class="section">
+    <div class="intro">
+      <h2 class="pf-title">Training sentences</h2>
+      <p class="pf-prose">Train all uses the mean gradient of every sentence. Train this sentence uses only that sentence’s gradient, so the other bars stay short.</p>
     </div>
-    <div id="corpus"></div>
-    <form id="add" class="controls">
-      <input id="sentence" class="text" type="text" placeholder="Add a sentence" autocomplete="off">
-      <button class="btn" type="submit">Add</button>
+    <dl class="pf-stats"><div><dt>Mean loss</dt><dd id="lossNow">—</dd></div></dl>
+    <ul class="pf-legend">
+      <li><i style="--series:var(--ok)"></i>Correct top guess</li>
+      <li><i style="--series:var(--data-context)"></i>Incorrect top guess</li>
+      <li>Bar width shows the probability of the correct next word</li>
+    </ul>
+    <ul id="corpus" class="sents"></ul>
+    <form id="add" class="pf-field">
+      <label for="sentence">New sentence</label>
+      <div class="row"><input id="sentence" class="pf-input" data-mono type="text" placeholder="e.g. birds fly south" autocomplete="off"><button class="pf-btn" data-size="app" type="submit">Add</button></div>
     </form>
     <div class="controls">
-      <button id="reset" class="btn">Reset weights</button>
-      <button id="trainOne" class="btn">Train this sentence</button>
-      <button id="trainAll" class="btn pri">Train all</button>
-      <div class="stack tight grow">
-        <label for="lr" class="lbl">Learning rate · <span id="lrText">0.35</span></label>
-        <input id="lr" type="range" min="0.1" max="0.6" step="0.05" value="0.35">
-      </div>
+      <label class="pf-range grow">Learning rate<output id="lrText">0.35</output><input id="lr" type="range" min="0.1" max="0.6" step="0.05" value="0.35"></label>
+      <button id="reset" class="pf-btn" data-size="app">Reset weights</button>
+      <button id="trainOne" class="pf-btn" data-size="app">Train this sentence</button>
+      <button id="trainAll" class="pf-btn" data-size="app" data-kind="primary">Train all</button>
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Gradient descent</h2>
-      <p class="muted">Up is the loss. Each step moves along the gradient, scaled by the learning rate. The line bends when later gradients point a different way. Drag to look around. Scroll zooms.</p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">Gradient descent</h2>
+      <p class="pf-prose">Up is the loss. Each step follows the gradient, the direction that lowers the loss, and moves a distance set by the learning rate. The line bends when later gradients point a different way. Drag to look around. Scroll zooms.</p>
     </div>
-    <div class="panel-b">
-      <div class="viewport"><canvas id="hill" class="cv" tabindex="0" aria-label="3D view of gradient descent. Height is the loss. The point steps along the gradient. Pointer drag rotates the view. Scroll zooms. Shift-drag pans."></canvas></div>
+    <div class="col">
+      <div class="pf-viewport"><canvas id="hill" class="cv" tabindex="0" aria-label="3D view of gradient descent. Height is the loss. The point steps along the gradient. Pointer drag rotates the view. Scroll zooms. Shift-drag pans."></canvas><div class="pf-row"><button id="resetView" class="pf-btn" data-size="app">Reset view</button></div></div>
     </div>
   </section>
 
-  <nav id="tabs" class="tabs" aria-label="Stages"></nav>
-
-  <section class="panel">
-    <div class="panel-h">
-      <h2 id="stageTitle"></h2>
-      <p id="stageText" class="muted"></p>
+  <div class="section">
+    <div class="intro">
+      <h2 class="pf-title">Backpropagation</h2>
+      <p class="pf-prose">Each tab is a step of the same gradient, walked from the logits back to the embedding. The <a href="../">Transformer</a> page runs a published model forward and does not train.</p>
     </div>
-    <div class="panel-b" id="out"></div>
+  <div id="tabs" class="pf-tabs" role="tablist" aria-label="Stages"></div>
+  </div>
+
+  <section class="section" id="stage" role="tabpanel" aria-labelledby="stageTitle">
+    <div class="intro">
+      <h3 id="stageTitle" class="pf-title"></h3>
+      <p id="stageText" class="pf-prose"></p>
+    </div>
+    <div class="col" id="out"></div>
   </section>
 
-  <p class="foot">Backpropagation is computed in this page. Finite differences check the gradient.</p>
+  <footer class="pf-footer"><span>Backpropagation is computed in this page. Finite differences check the gradient.</span><a href="https://github.com/illideristudios/swe-concepts">GitHub <span aria-hidden="true">↗</span></a></footer>
 </main>
 </body>
 </html>

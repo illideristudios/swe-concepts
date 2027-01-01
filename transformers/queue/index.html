@@ -5,145 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Queues</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../design/tokens.css">
+<link rel="stylesheet" href="../design/bundle.css">
 <link rel="stylesheet" href="../style.css">
 <script type="module" src="src/app.js"></script>
 </head>
-<body>
-<main class="page">
+<body class="pf" data-tone="alexandrite">
+<main class="pf-page">
 
-  <header class="head">
-    <div class="head-row">
-      <h1>Queues</h1>
-      <span class="mono-id">M/M/c · one line or a line each</span>
-      <a class="mono-id" href="../">Transformer</a>
-      <a class="mono-id" href="../learn/">Learning</a>
-    </div>
-    <p class="muted">A store with several registers. People arrive at rate λ, and each register, while someone is there, checks them out at rate μ. Utilization ρ = λ/(cμ) is the fraction of time each register is busy. It is the same whether there is one line or a line at each register. The wait is not. A line at each register is c separate M/M/1 queues: you stay in the line you walked up to, so a register can sit idle while another line still has people. One line feeding every register is an M/M/c queue: the next free register takes the next person. Click a symbol. The store marks the thing that symbol names. On one contended resource the useful load is 60–70%. The bar under ρ marks that band.</p>
+  <header class="pf-header">
+    <nav class="pf-nav" aria-label="Concepts"><a href="../">Transformer</a><a href="../learn/">Learning</a><a href="./" aria-current="page">Queues</a></nav>
+    <h1 class="pf-page-title">Queues<span class="pf-ruby" aria-hidden="true"></span></h1>
+    <p class="pf-source">M/M/c · one line or a line each</p>
+    <p class="pf-prose">A store with several registers. The average wait is better if there’s only one line, and gets worse if there’s one line per register.</p>
   </header>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Utilization</h2>
-      <p class="muted" id="formulaNote"></p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">Utilization</h2>
+      <p class="pf-prose">People arrive at rate λ. Each of the c registers checks them out at rate μ while someone is there. Utilization ρ is the fraction of time each register is busy. It is the same in either layout. The wait is not.</p>
+      <p class="pf-prose">Pick a symbol. The store marks the thing it names. On one contended resource the useful load is 60–70%. The bar marks that band.</p>
     </div>
-    <div class="panel-b">
-      <div class="formula" id="formula">
-        <button type="button" data-part="rho" aria-pressed="true"><span class="sym">ρ</span><span class="subn" id="nRho">—</span></button>
-        <span class="op">=</span>
-        <button type="button" data-part="lam"><span class="sym">λ</span><span class="subn" id="nLam">—</span></button>
-        <span class="op">/</span>
+    <div class="col">
+      <div class="pf-formula" id="formula" role="group" aria-describedby="formulaNote" aria-label="Utilization equals arrival rate over registers times service rate">
+        <button type="button" data-part="rho" aria-pressed="false">ρ<small id="nRho">—</small></button>
+        <span>=</span>
+        <button type="button" data-part="lam" aria-pressed="false">λ<small id="nLam">—</small></button>
+        <span>/</span>
         <span class="group">
-          <span class="op">(</span>
-          <button type="button" data-part="c"><span class="sym">c</span><span class="subn" id="nC">—</span></button>
-          <span class="op">×</span>
-          <button type="button" data-part="mu"><span class="sym">μ</span><span class="subn" id="nMu">—</span></button>
-          <span class="op">)</span>
+          <span>(</span>
+          <button type="button" data-part="c" aria-pressed="false">c<small id="nC">—</small></button>
+          <span>×</span>
+          <button type="button" data-part="mu" aria-pressed="false">μ<small id="nMu">—</small></button>
+          <span>)</span>
         </span>
       </div>
-      <div class="load">
-        <div class="load-track" aria-hidden="true">
-          <i class="load-band"></i>
-          <i class="load-mark" id="loadMark"></i>
-        </div>
-        <div class="load-scale" aria-hidden="true">
-          <span class="zero">0</span>
-          <span class="band">60–70%</span>
-          <span class="one">1</span>
-        </div>
-        <p class="note" id="loadWhy"></p>
+      <p class="note" id="formulaNote"></p>
+      <div>
+        <div class="pf-load" aria-hidden="true"><i data-band style="--from:60%;--to:70%"></i><i data-at id="loadMark"></i></div>
+        <div class="pf-load-scale" aria-hidden="true"><span style="--at:0%">0</span><span style="--at:65%">60–70%</span><span style="--at:100%">1</span></div>
       </div>
-      <div class="controls">
-        <label class="stack grow">Arrival rate λ · <span id="lamText" class="step-name">2.40</span>
-          <input id="lam" type="range" min="0.4" max="4" step="0.1" value="2.4" aria-label="Arrival rate">
-        </label>
-        <label class="stack grow">Service rate μ · <span id="muText" class="step-name">1.00</span>
-          <input id="mu" type="range" min="0.5" max="2" step="0.1" value="1" aria-label="Service rate">
-        </label>
-        <label class="stack grow">Speed · <span id="spdText" class="step-name">2</span>
-          <input id="spd" type="range" min="1" max="12" step="1" value="2" aria-label="Speed">
-        </label>
-        <div class="chips" id="counts">
-          <button class="chip small" type="button" data-c="1">1 register</button>
-          <button class="chip small" type="button" data-c="2">2</button>
-          <button class="chip small" type="button" data-c="3">3</button>
-          <button class="chip small" type="button" data-c="4">4</button>
+      <p class="note" id="loadWhy"></p>
+      <div class="ranges">
+        <label class="pf-range">Arrival rate λ<output id="lamText">2.40</output><input id="lam" type="range" min="0.4" max="4" step="0.1" value="2.4"></label>
+        <label class="pf-range">Service rate μ<output id="muText">1.00</output><input id="mu" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+        <label class="pf-range">Speed<output id="spdText">2</output><input id="spd" type="range" min="1" max="12" step="1" value="2"></label>
+      </div>
+      <div class="pf-toolbar">
+        <div class="pf-field"><span class="pf-field-label">Registers c</span>
+          <div class="pf-segments" id="counts" role="radiogroup" aria-label="Registers"><button type="button" role="radio" data-c="1">1</button><button type="button" role="radio" data-c="2">2</button><button type="button" role="radio" data-c="3">3</button><button type="button" role="radio" data-c="4">4</button></div>
         </div>
-        <div class="chips" id="presets">
-          <button class="chip small" type="button" data-l="1.2" data-m="1" data-c="3">Quiet · 40%</button>
-          <button class="chip small" type="button" data-l="2" data-m="1" data-c="3">60–70%</button>
-          <button class="chip small" type="button" data-l="2.4" data-m="1" data-c="3">Busy · 80%</button>
-          <button class="chip small" type="button" data-l="3.6" data-m="1" data-c="3">Saturated</button>
+        <div class="stack tight"><span class="lbl">Load</span>
+          <div class="pf-chips" id="presets" role="group" aria-label="Load">
+            <button class="pf-chip" type="button" data-l="1.2" data-m="1" data-c="3">Quiet <small>40%</small></button>
+            <button class="pf-chip" type="button" data-l="2" data-m="1" data-c="3">Useful <small>60–70%</small></button>
+            <button class="pf-chip" type="button" data-l="2.4" data-m="1" data-c="3">Busy <small>80%</small></button>
+            <button class="pf-chip" type="button" data-l="3.6" data-m="1" data-c="3">Saturated</button>
+          </div>
         </div>
-        <div class="row">
-          <button id="run" class="btn pri" type="button">Pause</button>
-          <button id="reset" class="btn" type="button">Reset</button>
+        <div class="pf-actions">
+          <button id="reset" class="pf-btn" data-size="app" type="button">Reset</button>
+          <button id="run" class="pf-btn" data-size="app" data-kind="primary" type="button">Pause</button>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>The rates are averages</h2>
-      <p class="muted">Arrivals and checkouts are messy. λ is how many people arrive per unit time, on average, so the mean gap is 1/λ. μ is how many checkouts one register finishes per unit time, on average, so the mean checkout is 1/μ. The bars are this store. The curve is the exponential those averages imply. The dash is the mean.</p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">The rates are averages</h2>
+      <p class="pf-prose">Arrivals and checkouts are messy. λ is how many people arrive per unit time, on average, so the mean gap is 1/λ. μ is how many checkouts one register finishes per unit time, on average, so the mean checkout is 1/μ. The bars are this store. The curve is the exponential those averages imply.</p>
     </div>
-    <div class="panel-b">
-      <div class="viewport"><canvas id="dist" class="cv still dist" aria-label="Distributions of the time between arrivals and of checkout time. Each has a mean marked."></canvas></div>
-      <div class="legend">
-        <span><i style="background:var(--high)"></i>time between arrivals</span>
-        <span><i style="background:var(--accent)"></i>checkout time</span>
-        <span>dashed is the mean</span>
-      </div>
+    <div class="col">
+      <figure class="pf-chart"><canvas id="dist" class="cv dist" aria-label="Distributions of the time between arrivals and of checkout time. Each has a mean marked."></canvas><figcaption><ul class="pf-legend"><li><i style="--series:var(--data-context)"></i>this store</li><li><i data-line style="--series:var(--data-1)"></i>exponential with the same mean</li><li><i data-dash style="--series:var(--data-2)"></i>mean</li></ul></figcaption></figure>
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Two layouts, same people</h2>
-      <p class="muted">Both sides get the same arrivals and the same checkout times. On the left each person picks a register at random and stays. On the right there is one line, and the next free register takes the next person.</p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">Two layouts, same people</h2>
+      <p class="pf-prose">Both sides get the same arrivals and the same checkout times. On the left each person picks a register at random and stays, so a register can sit idle while another line still has people. That is c separate M/M/1 queues. On the right there is one line, and the next free register takes the next person. That is an M/M/c queue.</p>
     </div>
-    <div class="panel-b">
-      <div class="viewport"><canvas id="store" class="cv still store" tabindex="0" aria-label="Two supermarkets. The left has a line at each register. The right has one line and several registers."></canvas></div>
-      <div class="legend">
-        <span><i style="background:var(--high)"></i>waiting</span>
-        <span><i style="background:var(--accent)"></i>at a register</span>
-        <span><i style="background:var(--high)"></i>idle while another line waits</span>
-      </div>
+    <div class="col">
+      <figure class="pf-chart"><canvas id="store" class="cv store" tabindex="0" aria-label="Two supermarkets. The left has a line at each register. The right has one line and several registers."></canvas><figcaption><ul class="pf-legend"><li><i style="--series:var(--data-2)"></i>waiting</li><li><i style="--series:var(--data-1)"></i>at a register</li></ul></figcaption></figure>
       <div class="pair">
         <div class="stack">
-          <button type="button" class="layout" data-part="lanes">A line at each register</button>
-          <div class="formula sub">
-            <span class="op">Wq</span>
-            <span class="op">=</span>
-            <button type="button" data-part="rho"><span class="sym">ρ</span></button>
-            <span class="op">/</span>
-            <span class="op">(</span>
-            <button type="button" data-part="mu"><span class="sym">μ</span></button>
-            <span class="op">×</span>
-            <button type="button" data-part="rho"><span class="sym">1−ρ</span></button>
-            <span class="op">)</span>
-            <span class="op">=</span>
-            <span class="op" id="wLanes">—</span>
+          <button type="button" class="pf-chip" data-part="lanes" aria-pressed="false">A line at each register</button>
+          <div class="pf-formula sub" role="group" aria-label="Mean wait">
+            <span>Wq</span>
+            <span>=</span>
+            <button type="button" data-part="rho" aria-pressed="false">ρ</button>
+            <span>/</span>
+            <span>(</span>
+            <button type="button" data-part="mu" aria-pressed="false">μ</button>
+            <span>×</span>
+            <button type="button" data-part="rho" aria-pressed="false">1−ρ</button>
+            <span>)</span>
+            <span>=</span>
+            <span class="answer" id="wLanes">—</span>
           </div>
           <p class="note" id="measLanes"></p>
         </div>
         <div class="stack">
-          <button type="button" class="layout" data-part="shared">One line, every register</button>
-          <div class="formula sub">
-            <span class="op">Wq</span>
-            <span class="op">=</span>
-            <button type="button" data-part="pool"><span class="sym">C</span><span class="subn" id="nErlang">—</span></button>
-            <span class="op">/</span>
-            <span class="op">(</span>
-            <button type="button" data-part="c"><span class="sym">c</span></button>
-            <span class="op">×</span>
-            <button type="button" data-part="mu"><span class="sym">μ</span></button>
-            <span class="op">−</span>
-            <button type="button" data-part="lam"><span class="sym">λ</span></button>
-            <span class="op">)</span>
-            <span class="op">=</span>
-            <span class="op" id="wShared">—</span>
+          <button type="button" class="pf-chip" data-part="shared" aria-pressed="false">One line, every register</button>
+          <div class="pf-formula sub" role="group" aria-label="Mean wait">
+            <span>Wq</span>
+            <span>=</span>
+            <button type="button" data-part="pool" aria-pressed="false">C<small id="nErlang">—</small></button>
+            <span>/</span>
+            <span>(</span>
+            <button type="button" data-part="c" aria-pressed="false">c</button>
+            <span>×</span>
+            <button type="button" data-part="mu" aria-pressed="false">μ</button>
+            <span>−</span>
+            <button type="button" data-part="lam" aria-pressed="false">λ</button>
+            <span>)</span>
+            <span>=</span>
+            <span class="answer" id="wShared">—</span>
           </div>
           <p class="note" id="measShared"></p>
         </div>
@@ -151,50 +131,35 @@
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>People waiting</h2>
-      <p class="muted">How many people are standing in line. Orange is every separate line added together. Teal is the one shared line. The dashed line is that layout’s steady mean, Lq, drawn while ρ &lt; 1.</p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">People waiting</h2>
+      <p class="pf-prose">How many people are standing in line. The separate lines are added together. Each dashed line is that layout’s steady mean, Lq, drawn while ρ &lt; 1.</p>
     </div>
-    <div class="panel-b">
-      <div class="viewport"><canvas id="trace" class="cv still trace" aria-label="People waiting over time. Orange is a line at each register. Teal is one shared line. Each dashed mean is numbered on the left."></canvas></div>
-      <div class="legend">
-        <span><i style="background:var(--high)"></i>a line at each register</span>
-        <span><i style="background:var(--accent)"></i>one line</span>
-        <span>dashed is the steady mean</span>
-      </div>
+    <div class="col">
+      <figure class="pf-chart"><canvas id="trace" class="cv trace" aria-label="People waiting over time, for a line at each register and for one shared line. Each dashed mean is numbered on the left."></canvas><figcaption><ul class="pf-legend"><li><i data-line style="--series:var(--data-2)"></i>a line at each register</li><li><i data-line style="--series:var(--data-1)"></i>one line</li><li><i data-dash style="--series:var(--muted)"></i>steady mean</li></ul></figcaption></figure>
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-h">
-      <h2>Why 60–70% is the load</h2>
-      <p class="muted">The resource under contention is whatever is doing the work. In this store it is a register. ρ is the share of its time already busy, and 1−ρ is the slack. Arrivals and checkouts are random, so a burst clears only as fast as that slack. One register’s mean wait is ρ/(μ(1−ρ)): the load divided by the slack, counted in checkouts. The table is that ratio. Under the band the wait is already short, and more idle time buys little. Through the band the ratio stays small. Past the band each step of load costs more than the one before, because the slack in the denominator is shrinking. A line at each register is one resource, so it wants this band. One shared line pools the slack, so its curve stays low further right.</p>
+  <section class="section">
+    <div class="intro">
+      <h2 class="pf-title">Why 60–70% is the load</h2>
+      <p class="pf-prose">The resource under contention is whatever is doing the work. In this store it is a register. ρ is the share of its time already busy, and 1−ρ is the slack. Arrivals and checkouts are random, so a burst clears only as fast as that slack. One register’s mean wait is ρ/(μ(1−ρ)): the load divided by the slack, counted in checkouts. The table is that ratio. Under the band the wait is already short, and more idle time buys little. Through the band the ratio stays small. Past the band each step of load costs more than the one before, because the slack in the denominator is shrinking. A line at each register is one resource, so it wants this band. One shared line pools the slack, so its curve stays low further right.</p>
     </div>
-    <div class="panel-b">
-      <div class="viewport"><canvas id="knee" class="cv still knee" aria-label="Mean wait against utilization. Lines from this store’s dots meet the wait on the left and the utilization on the bottom. A band marks 60 to 70 percent."></canvas></div>
-      <div class="legend">
-        <span><i style="background:var(--ok)"></i>60–70% load</span>
-        <span><i style="background:var(--high)"></i>Wq, a line each</span>
-        <span><i style="background:var(--accent)"></i>Wq, one line</span>
-      </div>
-      <div class="table" id="bandTable">
-        <div class="tr th">
-          <span class="lbl" style="flex:1">load ρ</span>
-          <span class="lbl num">slack</span>
-          <span class="lbl num wide">checkouts of waiting, one register</span>
-        </div>
-        <div class="tr" data-lo="0" data-hi="0.6"><span class="mono">40%</span><span class="num">60%</span><span class="num wide">0.67</span></div>
-        <div class="tr band" data-lo="0.6" data-hi="0.65"><span class="mono">60%</span><span class="num">40%</span><span class="num wide">1.50</span></div>
-        <div class="tr band" data-lo="0.65" data-hi="0.7"><span class="mono">70%</span><span class="num">30%</span><span class="num wide">2.33</span></div>
-        <div class="tr" data-lo="0.7" data-hi="0.85"><span class="mono">80%</span><span class="num">20%</span><span class="num wide">4</span></div>
-        <div class="tr" data-lo="0.85" data-hi="1"><span class="mono">90%</span><span class="num">10%</span><span class="num wide">9</span></div>
-      </div>
+    <div class="col">
+      <figure class="pf-chart"><canvas id="knee" class="cv knee" aria-label="Mean wait against utilization. Lines from this store’s dots meet the wait on the left and the utilization on the bottom. A band marks 60 to 70 percent."></canvas><figcaption><ul class="pf-legend"><li><i style="--series:var(--ok)"></i>60–70% load</li><li><i data-line style="--series:var(--data-2)"></i>Wq, a line each</li><li><i data-line style="--series:var(--data-1)"></i>Wq, one line</li></ul></figcaption></figure>
+      <div class="pf-scroll"><table class="pf-table" id="bandTable"><thead><tr><th scope="col">Load ρ</th><th scope="col" data-num>Slack</th><th scope="col" data-num>Checkouts of waiting, one register</th></tr></thead><tbody>
+        <tr data-lo="0" data-hi="0.6"><th scope="row">40%</th><td data-num>60%</td><td data-num>0.67</td></tr>
+        <tr data-lo="0.6" data-hi="0.65" data-band><th scope="row">60% <span class=right>in the band</span></th><td data-num>40%</td><td data-num>1.50</td></tr>
+        <tr data-lo="0.65" data-hi="0.7" data-band><th scope="row">70% <span class=right>in the band</span></th><td data-num>30%</td><td data-num>2.33</td></tr>
+        <tr data-lo="0.7" data-hi="0.85"><th scope="row">80%</th><td data-num>20%</td><td data-num>4.00</td></tr>
+        <tr data-lo="0.85" data-hi="1"><th scope="row">90%</th><td data-num>10%</td><td data-num>9.00</td></tr>
+      </tbody></table></div>
       <p class="note" id="kneeWhy"></p>
     </div>
   </section>
 
-  <p class="foot">Exponential gaps between arrivals, exponential checkout times. The waits are the steady means. The picture is one sample path of both layouts.</p>
+  <footer class="pf-footer"><span>Exponential gaps between arrivals, exponential checkout times. The waits are the steady means. The picture is one sample path of both layouts.</span><a href="https://github.com/illideristudios/swe-concepts">GitHub <span aria-hidden="true">↗</span></a></footer>
 
 </main>
 </body>

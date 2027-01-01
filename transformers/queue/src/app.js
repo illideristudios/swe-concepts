@@ -1,14 +1,9 @@
 import { mmc, splitMeans, createPair, advancePair, pairStats, configurePair } from './sim.js';
+import { C, FONT, arrowKeys, choose, stillness } from '../../src/ui.js';
 
 const $ = (id) => document.getElementById(id);
-const css = getComputedStyle(document.documentElement);
-const C = {};
-for (const k of ['fg', 'muted', 'faint', 'rule', 'rule-hi', 'accent', 'accent-dim', 'high', 'crit', 'ok', 'sunk', 'raised']) {
-  C[k.replace('-', '')] = css.getPropertyValue('--' + k).trim();
-}
-const font = '12px IBM Plex Mono, ui-monospace, monospace';
 
-let lambda = 2.4, mu = 1, c = 3, speed = 2, running = true;
+let lambda = 2.4, mu = 1, c = 3, speed = 2, running = !stillness.matches;
 let locked = 'rho', focus = 'rho';
 let sim = createPair(lambda, mu, c, 7);
 let hits = [];
@@ -83,9 +78,9 @@ function kneeWhy(rho) {
 
 function markBand(rho) {
   const inBand = rho >= 0.6 - 1e-9 && rho <= 0.7 + 1e-9;
-  document.querySelectorAll('#bandTable .tr[data-lo]').forEach((row) => {
-    const on = inBand ? row.classList.contains('band') : rho >= +row.dataset.lo && rho < +row.dataset.hi;
-    row.classList.toggle('on', on);
+  document.querySelectorAll('#bandTable tr[data-lo]').forEach((row) => {
+    const on = inBand ? 'band' in row.dataset : rho >= +row.dataset.lo && rho < +row.dataset.hi;
+    if (on) row.setAttribute('aria-current', 'true'); else row.removeAttribute('aria-current');
   });
 }
 
@@ -130,20 +125,16 @@ function paintReadout() {
   $('measShared').textContent = `Waiting now ${st.shared.q}. Measured mean wait ${fmt(st.shared.Wq)}.`;
   $('loadWhy').textContent = loadWhy(rho);
   $('kneeWhy').textContent = kneeWhy(rho);
-  const mark = $('loadMark');
-  mark.style.left = `${Math.max(0, Math.min(rho, 1)) * 100}%`;
-  mark.classList.toggle('over', rho > 0.7 && rho < 1);
-  mark.classList.toggle('past', rho >= 1);
+  $('loadMark').style.setProperty('--at', `${Math.max(0, Math.min(rho, 1)) * 100}%`);
   markBand(rho);
   document.querySelectorAll('[data-part]').forEach((b) => {
     const on = b.dataset.part === focus;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-pressed', on);
   });
-  document.querySelectorAll('#counts .chip').forEach((b) => b.classList.toggle('on', +b.dataset.c === c));
-  document.querySelectorAll('#presets .chip').forEach((b) => {
+  choose($('counts'), 'aria-checked', c - 1);
+  document.querySelectorAll('#presets button').forEach((b) => {
     const on = Math.abs(+b.dataset.l - lambda) < 1e-9 && Math.abs(+b.dataset.m - mu) < 1e-9 && +b.dataset.c === c;
-    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
   });
 }
 
@@ -168,7 +159,7 @@ function shopper(g, x, y, color) {
 }
 
 function counter(g, x, y, w, h, hot) {
-  g.strokeStyle = hot ? C.accent : C.rulehi;
+  g.strokeStyle = hot ? C.ink : C.ruleStrong;
   g.lineWidth = hot ? 2 : 1;
   g.strokeRect(x + 0.5, y + 0.5, w, h);
   g.lineWidth = 1;
@@ -177,7 +168,7 @@ function counter(g, x, y, w, h, hot) {
 function drawStore() {
   const { g, w, h } = fit($('store'));
   g.clearRect(0, 0, w, h);
-  g.font = font;
+  g.font = FONT;
   hits = [];
   const gap = 18;
   const half = (w - gap * 3) / 2;
@@ -192,15 +183,15 @@ function drawStore() {
   drawShared(g, right);
   if (focus === 'lanes' || focus === 'shared') {
     const b = focus === 'lanes' ? left : right;
-    g.strokeStyle = C.accent;
+    g.strokeStyle = C.ink;
     g.strokeRect(b.x + 0.5, b.y + 0.5, b.w, b.h);
   }
 }
 
 function chute(g, x, y, w, h, hot) {
-  g.fillStyle = C.raised;
+  g.fillStyle = C.hover;
   g.fillRect(x, y, w, h);
-  g.strokeStyle = hot ? C.accent : C.rulehi;
+  g.strokeStyle = hot ? C.ink : C.ruleStrong;
   g.lineWidth = hot ? 2 : 1;
   g.strokeRect(x + 0.5, y + 0.5, w, h);
   g.lineWidth = 1;
@@ -214,7 +205,7 @@ function chute(g, x, y, w, h, hot) {
 }
 
 function drawLanes(g, box) {
-  g.fillStyle = C.faint;
+  g.fillStyle = C.muted;
   g.fillText('a line at each register', box.x, box.y + 14);
   const regH = 44, regY = box.y + box.h - regH - 8;
   const colW = box.w / c;
@@ -235,37 +226,37 @@ function drawLanes(g, box) {
     const rx = cx - rw / 2;
     const hot = focus === 'c' || focus === 'mu' || focus === 'rho';
     if (ln.serving && (focus === 'rho' || focus === 'mu')) {
-      g.fillStyle = C.accentdim;
+      g.fillStyle = C.rule;
       g.fillRect(rx, regY, rw, regH);
     }
     counter(g, rx, regY, rw, regH, hot);
     hits.push({ part: 'mu', x: rx, y: regY, w: rw, h: regH });
     if (ln.serving) {
-      shopper(g, cx, regY + 26, C.accent);
+      shopper(g, cx, regY + 26, C.data1);
       const left = Math.max(0, (ln.nextD - sim.t) / ln.serving.svc);
-      g.fillStyle = focus === 'mu' ? C.accent : C.faint;
+      g.fillStyle = focus === 'mu' ? C.ink : C.muted;
       g.fillRect(rx + 4, regY + regH - 6, (rw - 8) * left, 3);
     }
-    g.fillStyle = !ln.serving && waiting ? C.high : C.faint;
+    g.fillStyle = !ln.serving && waiting ? C.warn : C.muted;
     g.fillText(ln.serving ? (focus === 'mu' ? 'μ' : String(i + 1)) : 'idle', lx + 4, laneTop + 14);
 
     const step = 28;
     const room = Math.max(1, Math.floor((regY - laneTop - 24) / step));
     const shown = Math.min(ln.q.length, room);
-    for (let j = 0; j < shown; j++) shopper(g, cx, regY - 16 - j * step, C.high);
+    for (let j = 0; j < shown; j++) shopper(g, cx, regY - 16 - j * step, C.data2);
     if (ln.q.length > shown) {
-      g.fillStyle = C.high;
+      g.fillStyle = C.data2;
       g.fillText(`+${ln.q.length - shown}`, lx + 4, laneTop + 28);
     }
   }
   if (focus === 'lam') {
-    g.fillStyle = C.accent;
+    g.fillStyle = C.ink;
     g.fillText('λ', box.x + 4, box.y + 16);
   }
 }
 
 function drawShared(g, box) {
-  g.fillStyle = C.faint;
+  g.fillStyle = C.muted;
   g.fillText(c > 1 ? `one line for all ${c}` : 'one line', box.x, box.y + 14);
   const regH = 44, regY = box.y + box.h - regH - 8;
   const colW = box.w / c;
@@ -284,10 +275,10 @@ function drawShared(g, box) {
   hits.push({ part: 'c', x: box.x, y: regY, w: box.w, h: regH + 8 });
   if (c > 1) {
     const x0 = xs[0] - stem / 2, span = xs[c - 1] - xs[0] + stem;
-    g.fillStyle = C.raised;
+    g.fillStyle = C.hover;
     g.fillRect(x0, bandY, span, bandH);
     for (const x of xs) g.fillRect(x - stem / 2, bandY, stem, regY - bandY);
-    g.strokeStyle = pool ? C.accent : C.rulehi;
+    g.strokeStyle = pool ? C.ink : C.ruleStrong;
     g.lineWidth = pool ? 2 : 1;
     g.strokeRect(x0 + 0.5, bandY + 0.5, span, bandH);
     for (const x of xs) g.strokeRect(x - stem / 2 + 0.5, bandY + 0.5, stem, regY - bandY);
@@ -298,9 +289,9 @@ function drawShared(g, box) {
   const step = 28;
   const room = Math.max(1, Math.floor((floor - laneTop - 24) / step));
   const shown = Math.min(line.length, room);
-  for (let j = 0; j < shown; j++) shopper(g, cx, floor - 16 - j * step, C.high);
+  for (let j = 0; j < shown; j++) shopper(g, cx, floor - 16 - j * step, C.data2);
   if (line.length > shown) {
-    g.fillStyle = C.high;
+    g.fillStyle = C.data2;
     g.fillText(`+${line.length - shown}`, lx + 4, laneTop + 28);
   }
 
@@ -311,29 +302,29 @@ function drawShared(g, box) {
     const rx = x - rw / 2;
     const hot = focus === 'c' || focus === 'mu' || focus === 'rho' || pool;
     if (busy && (focus === 'rho' || focus === 'mu' || pool)) {
-      g.fillStyle = C.accentdim;
+      g.fillStyle = C.rule;
       g.fillRect(rx, regY, rw, regH);
     }
     counter(g, rx, regY, rw, regH, hot);
     hits.push({ part: 'mu', x: rx, y: regY, w: rw, h: regH });
-    g.fillStyle = busy ? C.faint : C.muted;
+    g.fillStyle = busy ? C.muted : C.muted;
     g.fillText(String(i + 1), rx + 6, regY + 16);
     if (busy) {
-      shopper(g, x, regY + 26, C.accent);
+      shopper(g, x, regY + 26, C.data1);
       const left = Math.max(0, (sim.shared.nextD[i] - sim.t) / busy.svc);
-      g.fillStyle = focus === 'mu' ? C.accent : C.faint;
+      g.fillStyle = focus === 'mu' ? C.ink : C.muted;
       g.fillRect(rx + 4, regY + regH - 6, (rw - 8) * left, 3);
       if (focus === 'mu') {
-        g.fillStyle = C.accent;
+        g.fillStyle = C.ink;
         g.fillText('μ', rx + 4, regY - 6);
       }
     } else {
-      g.fillStyle = C.faint;
+      g.fillStyle = C.muted;
       g.fillText('idle', rx + 4, regY + 32);
     }
   }
   if (focus === 'lam') {
-    g.fillStyle = C.accent;
+    g.fillStyle = C.ink;
     g.fillText('λ', box.x + 4, box.y + 16);
   }
 }
@@ -341,7 +332,7 @@ function drawShared(g, box) {
 function drawTrace() {
   const { g, w, h } = fit($('trace'));
   g.clearRect(0, 0, w, h);
-  g.font = font;
+  g.font = FONT;
   const x = 52, y = 28, pw = w - x - 12, ph = h - y - 14;
   const now = sim.t, t0 = now - 40;
   const lanes = splitMeans(lambda, mu, c);
@@ -355,13 +346,13 @@ function drawTrace() {
   const Y = (n) => y + ph - ph * Math.min(n, ymax) / ymax;
   g.strokeStyle = C.rule;
   g.strokeRect(x + 0.5, y + 0.5, pw, ph);
-  g.fillStyle = C.faint;
+  g.fillStyle = C.muted;
   g.fillText('people waiting', x, y - 10);
   const means = [];
-  if (lanes.stable) means.push({ n: lanes.Lq, color: C.high });
-  if (shared.stable) means.push({ n: shared.Lq, color: C.accent });
+  if (lanes.stable) means.push({ n: lanes.Lq, color: C.data2 });
+  if (shared.stable) means.push({ n: shared.Lq, color: C.data1 });
   else {
-    g.fillStyle = C.crit;
+    g.fillStyle = C.danger;
     g.fillText('no steady mean', x + pw - 120, y + 14);
   }
   for (const m of means) {
@@ -390,8 +381,8 @@ function drawTrace() {
     g.stroke();
     g.lineWidth = 1;
   };
-  stroke('lanes', C.high);
-  stroke('shared', C.accent);
+  stroke('lanes', C.data2);
+  stroke('shared', C.data1);
   const unique = [];
   for (const m of means) {
     if (unique.some((u) => u.text === m.text && Math.abs(u.y - m.y) < 8)) continue;
@@ -400,7 +391,7 @@ function drawTrace() {
   const placed = spreadY(unique, 14, y + 8, y + ph - 8);
   g.textBaseline = 'middle';
   if (!placed.some((m) => m.y < y + 20)) {
-    g.fillStyle = C.faint;
+    g.fillStyle = C.muted;
     fillRight(g, String(ymax), x - 8, y + 8);
   }
   for (const m of placed) {
@@ -413,7 +404,7 @@ function drawTrace() {
 function drawKnee() {
   const { g, w, h } = fit($('knee'));
   g.clearRect(0, 0, w, h);
-  g.font = font;
+  g.font = FONT;
   const x0 = 52, y0 = 16, x1 = w - 16, y1 = h - 32, ymax = 12;
   const X = (r) => x0 + (x1 - x0) * r;
   const Y = (v) => y1 - (y1 - y0) * Math.min(Math.max(v, 0), ymax) / ymax;
@@ -431,7 +422,7 @@ function drawKnee() {
   const bandLabel = '60–70%';
   const bandW = g.measureText(bandLabel).width;
   const bandX = Math.max(x0 + 4, Math.min((X(0.6) + X(0.7) - bandW) / 2, x1 - bandW - 4));
-  g.fillStyle = C.faint;
+  g.fillStyle = C.muted;
   g.fillText('12', x0 + 6, y0 + 14);
   g.fillText('Wq', x0 + 6 + g.measureText('12').width + 10, y0 + 14);
   g.fillText('0', x0, y1 + 16);
@@ -450,8 +441,8 @@ function drawKnee() {
     g.stroke();
     g.lineWidth = 1;
   };
-  curve(splitMeans, C.high);
-  curve(mmc, C.accent);
+  curve(splitMeans, C.data2);
+  curve(mmc, C.data1);
   g.strokeStyle = C.ok;
   g.beginPath();
   g.moveTo(X(0.6) + 0.5, y0);
@@ -463,13 +454,13 @@ function drawKnee() {
   if (rho < 1 && rho >= 0) {
     const Ls = splitMeans(lambda, mu, c), Sh = mmc(lambda, mu, c);
     const marks = [
-      { at: Y(Ls.Wq), y: Y(Ls.Wq), text: fmt(Ls.Wq), color: C.high },
-      { at: Y(Sh.Wq), y: Y(Sh.Wq), text: fmt(Sh.Wq), color: C.accent },
+      { at: Y(Ls.Wq), y: Y(Ls.Wq), text: fmt(Ls.Wq), color: C.data2 },
+      { at: Y(Sh.Wq), y: Y(Sh.Wq), text: fmt(Sh.Wq), color: C.data1 },
     ];
     const shown = marks[0].text === marks[1].text ? [marks[0]] : marks;
     const px = X(rho);
     g.setLineDash([3, 3]);
-    g.strokeStyle = C.faint;
+    g.strokeStyle = C.muted;
     g.beginPath();
     g.moveTo(px, y1);
     g.lineTo(px, Math.min(marks[0].at, marks[1].at));
@@ -482,7 +473,7 @@ function drawKnee() {
       g.stroke();
     }
     g.setLineDash([]);
-    for (const [wq, color] of [[Ls.Wq, C.high], [Sh.Wq, C.accent]]) {
+    for (const [wq, color] of [[Ls.Wq, C.data2], [Sh.Wq, C.data1]]) {
       g.fillStyle = color;
       g.beginPath();
       g.arc(px, Y(wq), 4, 0, Math.PI * 2);
@@ -494,7 +485,7 @@ function drawKnee() {
       fillRight(g, m.text, x0 - 8, m.y);
     }
     g.textBaseline = 'alphabetic';
-    g.fillStyle = C.fg;
+    g.fillStyle = C.ink;
     g.fillRect(px - 0.5, y1, 1, 5);
     const rhoText = fmt(rho);
     const rhoW = g.measureText(rhoText).width;
@@ -502,11 +493,11 @@ function drawKnee() {
     g.fillText(rhoText, rhoX, y1 + 16);
     const titleX = (x0 + x1) / 2 - 4;
     if (rhoX > titleX + 14 || rhoX + rhoW < titleX - 6) {
-      g.fillStyle = C.faint;
+      g.fillStyle = C.muted;
       g.fillText('ρ', titleX, y1 + 16);
     }
   } else {
-    g.fillStyle = C.crit;
+    g.fillStyle = C.danger;
     g.fillText('ρ = ' + rho.toFixed(2) + '  no steady mean', x0 + 8, y0 + 28);
   }
   g.fillStyle = C.ok;
@@ -516,11 +507,11 @@ function drawKnee() {
 function drawDist() {
   const { g, w, h } = fit($('dist'));
   g.clearRect(0, 0, w, h);
-  g.font = font;
+  g.font = FONT;
   g.globalAlpha = 1;
   const panels = [
-    { title: 'between arrivals', mean: 1 / lambda, rate: lambda, samples: sim.gaps, color: C.high, dim: focus === 'mu' },
-    { title: 'one checkout', mean: 1 / mu, rate: mu, samples: sim.svcs, color: C.accent, dim: focus === 'lam' },
+    { title: 'between arrivals', mean: 1 / lambda, rate: lambda, samples: sim.gaps, dim: focus === 'mu' },
+    { title: 'one checkout', mean: 1 / mu, rate: mu, samples: sim.svcs, dim: focus === 'lam' },
   ];
   const gutter = 28;
   const pw = (w - gutter * 3) / 2;
@@ -545,15 +536,15 @@ function hist(g, x0, y0, pw, ph, p) {
   g.strokeStyle = C.rule;
   g.strokeRect(x0 + 0.5, y0 + 0.5, pw, ph);
   g.globalAlpha = p.dim ? 0.35 : 1;
-  g.fillStyle = p.color;
-  const barW = Math.max(1, pw / bins - 1);
+  g.fillStyle = C.context;
+  const barW = Math.max(1, pw / bins - 2);
   for (let i = 0; i < bins; i++) {
     if (!n || !counts[i]) continue;
     const y = Y((counts[i] / n) / bw);
     g.fillRect(X(i * bw) + 1, y, barW, y0 + ph - y);
   }
-  g.strokeStyle = p.color;
-  g.lineWidth = 1.5;
+  g.strokeStyle = C.data1;
+  g.lineWidth = 2;
   g.beginPath();
   for (let i = 0; i <= 48; i++) {
     const t = (xmax * i) / 48;
@@ -562,6 +553,7 @@ function hist(g, x0, y0, pw, ph, p) {
     else g.moveTo(X(t), y);
   }
   g.stroke();
+  g.strokeStyle = C.data2;
   g.setLineDash([4, 4]);
   g.beginPath();
   g.moveTo(X(p.mean), y0);
@@ -570,7 +562,7 @@ function hist(g, x0, y0, pw, ph, p) {
   g.setLineDash([]);
   g.lineWidth = 1;
   g.globalAlpha = 1;
-  g.fillStyle = p.dim ? C.faint : p.color;
+  g.fillStyle = p.dim ? C.muted : C.ink;
   g.fillText(p.title, x0, y0 + ph + 16);
   const label = 'mean ' + p.mean.toFixed(2);
   const lx = Math.min(X(p.mean) + 6, x0 + pw - 72);
@@ -595,7 +587,7 @@ function frame() {
   }
   frame.then = now;
   paint();
-  if (running) timer = setTimeout(frame, 32);
+  if (running && !document.hidden) timer = setTimeout(frame, 32);
 }
 
 function readRates(part) {
@@ -646,7 +638,6 @@ $('presets').onclick = (e) => {
 $('run').onclick = () => {
   running = !running;
   $('run').textContent = running ? 'Pause' : 'Run';
-  $('run').classList.toggle('pri', running);
   if (running && !timer) frame();
   else paint();
 };
@@ -664,4 +655,8 @@ $('store').onclick = (e) => {
   }
 };
 
+arrowKeys($('counts'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && running && !timer) frame(); });
+
+$('run').textContent = running ? 'Pause' : 'Run';
 frame();

@@ -5,61 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transformer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="design/bundle.css">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="src/app.js"></script>
 </head>
-<body>
-<main class="page">
+<body class="pf" data-tone="alexandrite">
+<main class="pf-page">
 
-  <header class="head">
-    <div class="head-row">
-      <h1>Transformer</h1>
-      <span class="mono-id">SmolLM2-135M &middot; 30 layers &middot; 9 heads &middot; d=576 &middot; 135M params</span>
-      <a class="mono-id" href="learn/">Learning</a>
-      <a class="mono-id" href="queue/">Queues</a>
-    </div>
-    <p class="muted">SmolLM2-135M runs in the browser. Every number comes from its published weights. The model processes tokens from left to right. The same forward pass scores input sentences and generates new text. <a href="learn/">Learning</a> is a separate series: a one-layer model trains on sentences you can add to, and each panel is a step of the backward pass.</p>
+  <header class="pf-header">
+    <nav class="pf-nav" aria-label="Concepts"><a href="./" aria-current="page">Transformer</a><a href="learn/">Learning</a><a href="queue/">Queues</a></nav>
+    <h1 class="pf-page-title">Transformer<span class="pf-ruby" aria-hidden="true"></span></h1>
+    <p class="pf-source">SmolLM2-135M &middot; 30 layers &middot; 9 heads &middot; d=576 &middot; 135M params</p>
+    <p class="pf-prose">SmolLM2-135M runs in the browser. Every number comes from its published weights. The model processes tokens from left to right. The same forward pass scores input sentences and generates new text.</p>
   </header>
 
-  <section id="gate" class="panel gate">
-    <div class="stack tight grow">
-      <span class="lbl">Model</span>
-      <p id="gateText" class="muted">Weights total 269 MB. The browser downloads them once from the Hugging Face hub and caches them locally. Typed text never leaves the browser. The page requests only the Google Fonts stylesheet, the jsDelivr tokenizer script and the Hugging Face model weights.</p>
-      <div class="bar tall" id="gateBar" hidden><i id="gateFill" style="width:0%"></i></div>
+  <section id="gate" class="pf-panel pf-notice">
+    <div class="stack grow">
+      <strong>Model weights</strong>
+      <p id="gateText" class="pf-panel-note">Weights total 269 MB. The browser downloads them once from the Hugging Face hub and caches them locally. Typed text never leaves the browser. The page requests only the Google Fonts stylesheet, the jsDelivr tokenizer script and the Hugging Face model weights.</p>
+      <label id="gateBar" class="pf-progress" hidden>Download<span id="gateAmount" class="pf-value"></span><progress id="gateFill" max="1" value="0"></progress></label>
     </div>
-    <button id="loadModel" class="btn pri">Load model</button>
+    <button id="loadModel" class="pf-btn" data-size="app" data-kind="primary">Load model</button>
   </section>
 
   <div id="app" class="col" hidden>
 
-    <section id="ctx" class="panel ctx">
+    <section id="ctx" class="pf-panel">
       <div class="stack grow">
         <label for="text" class="lbl">Sentence</label>
-        <div class="row"><input id="text" class="text" type="text" autocomplete="off" value="The cat sat on the mat because it was tired."><button id="run" class="btn pri">Run</button><button id="random" class="btn">Random sentence</button></div>
-        <span class="lbl">Tokens &middot; followed token</span>
-        <div id="chips" class="chips"></div>
+        <div class="row"><input id="text" class="pf-input" data-mono type="text" autocomplete="off" value="The cat sat on the mat because it was tired."><button id="run" class="pf-btn" data-size="app" data-kind="primary">Run</button><button id="random" class="pf-btn" data-size="app">Random sentence</button></div>
+        <span class="lbl">Followed token</span>
+        <div id="chips" class="pf-chips"></div>
         <div class="stack tight">
           <span class="lbl">Layer</span>
-          <div id="layers" class="chips"></div>
+          <div id="layers" class="pf-chips"></div>
         </div>
       </div>
     </section>
 
-    <nav id="tabs" class="tabs" aria-label="Stages"></nav>
+    <div id="tabs" class="pf-tabs" role="tablist" aria-label="Stages"></div>
 
-    <section class="panel">
-      <div class="panel-h">
-        <h2 id="stageTitle"></h2>
-        <p id="stageText" class="muted"></p>
-      </div>
-      <div class="panel-b">
+    <section class="section" id="stage" role="tabpanel" aria-labelledby="stageTitle">
+    <div class="intro">
+      <h2 id="stageTitle" class="pf-title"></h2>
+        <p id="stageText" class="pf-prose"></p>
+    </div>
+    <div class="col">
 
         <div id="s1" hidden><div id="s1out" class="col"></div></div>
 
         <div id="s2" hidden class="col">
           <div class="controls">
-            <label class="check" for="scale"><input id="scale" type="checkbox" checked> Scale scores by &radic;d<sub>k</sub> (8)</label>
+            <label class="pf-check" for="scale"><input id="scale" type="checkbox" checked> <span>Scale scores by &radic;d<sub>k</sub> (8)</span></label>
           </div>
           <div id="s2out" class="col"></div>
         </div>
@@ -71,45 +71,37 @@
         <div id="s5" hidden><div id="s5out" class="col"></div></div>
 
         <div id="s6" hidden class="col">
-          <div class="viewport"><canvas id="space3d" class="cv" tabindex="0" aria-label="3D view of token vectors across layers. Pointer drag rotates the view. Scroll zooms. Shift-drag pans. Arrow keys and plus or minus keys also adjust the view."></canvas></div>
-          <div class="legend">
-            <span><i style="background:var(--accent)"></i>followed token</span>
-            <span><i style="background:var(--med)"></i>first token (attention sink)</span>
-            <span><i style="background:var(--muted)"></i>other token</span>
-            <span><i style="background:var(--ok)"></i>path of the followed token through the layers</span>
-            <span><i style="background:var(--accent)"></i>attention between token pairs with brightness indicating strength</span>
-            <span><i style="background:var(--fg)"></i>pair selected in the Attention tab with width and brightness indicating strength</span>
-          </div>
+          <div class="pf-viewport"><canvas id="space3d" class="cv" tabindex="0" aria-label="3D view of token vectors across layers. Pointer drag rotates the view. Scroll zooms. Shift-drag pans. Arrow keys and plus or minus keys also adjust the view."></canvas><div class="pf-row"><button id="reset6" class="pf-btn" data-size="app">Reset view</button></div></div>
+          <ul class="pf-legend">
+            <li><i style="--series:var(--data-1)"></i>followed token</li>
+            <li><i data-line style="--series:var(--data-4)"></i>its path through the layers</li>
+            <li><i style="--series:var(--data-3)"></i>first token (attention sink)</li>
+            <li><i style="--series:var(--data-context)"></i>other token</li>
+            <li><i data-line style="--series:var(--data-1)"></i>attention between two tokens, stronger when wider</li>
+            <li><i data-line style="--series:var(--ink)"></i>pair selected in the Attention tab</li>
+          </ul>
           <div class="controls">
-            <div class="stack tight grow">
-              <label for="prog" class="lbl">Depth in the model &middot; <span id="progText"></span></label>
-              <input id="prog" type="range" min="0" max="30" step="0.01" value="30">
-              <div class="spread"><span class="lbl">embeddings</span><span class="lbl">layer 15</span><span class="lbl">layer 30</span></div>
-            </div>
-            <button id="reset6" class="btn">Reset view</button>
+            <label class="pf-range grow">Depth in the model<output id="progText"></output><input id="prog" type="range" min="0" max="30" step="0.01" value="30"></label>
           </div>
         </div>
 
         <div id="s7" hidden class="col">
           <div id="s7gate" class="col">
-            <span class="lbl">Loading word space</span>
-            <p id="idxText" class="muted small">Embedding words…</p>
-            <div class="bar tall"><i id="idxFill" style="width:0%"></i></div>
+            <label class="pf-progress">Word map<span id="idxText" class="pf-value">Embedding words…</span><progress id="idxFill" max="1" value="0"></progress></label>
             <p class="note">Once per visit the model decodes the 49,152-token vocabulary and centers the embedding table. Arithmetic results can then match against every vocabulary entry. This step takes several seconds.</p>
           </div>
           <div id="s7body" class="col" hidden>
-          <div class="viewport"><canvas id="wordSpace" class="cv" tabindex="0" aria-label="3D map of word embeddings. Pointer drag rotates the view. Scroll zooms. Shift-drag pans. Arrow keys and plus or minus keys also adjust the view."></canvas></div>
+          <div class="pf-viewport"><canvas id="wordSpace" class="cv" tabindex="0" aria-label="3D map of word embeddings. Pointer drag rotates the view. Scroll zooms. Shift-drag pans. Arrow keys and plus or minus keys also adjust the view."></canvas><div class="pf-row"><button id="reset7" class="pf-btn" data-size="app">Reset view</button></div></div>
           <div class="controls">
             <div class="stack tight grow">
               <label for="wordIn" class="lbl">Custom word</label>
-              <div class="row"><input id="wordIn" class="text" type="text" autocomplete="off" placeholder="e.g. tiger"><button id="addWord" class="btn">Add</button></div>
+              <div class="row"><input id="wordIn" class="pf-input" data-mono type="text" autocomplete="off" placeholder="e.g. tiger"><button id="addWord" class="pf-btn" data-size="app">Add</button></div>
             </div>
-            <button id="reset7" class="btn">Reset view</button>
           </div>
           <div class="stack">
             <label for="expr" class="lbl">Vector arithmetic &middot; addition and subtraction of word vectors</label>
-            <div class="row"><input id="expr" class="text" type="text" autocomplete="off" value="king - man + woman" placeholder="e.g. king - man + woman"><button id="calc" class="btn pri">Calculate</button></div>
-            <div id="examples" class="chips"></div>
+            <div class="row"><input id="expr" class="pf-input" data-mono type="text" autocomplete="off" value="king - man + woman" placeholder="e.g. king - man + woman"><button id="calc" class="pf-btn" data-size="app" data-kind="primary">Calculate</button></div>
+            <div id="examples" class="pf-chips"></div>
           </div>
           <div id="s7calc" class="col"></div>
           <div id="s7out" class="col"></div>
@@ -120,25 +112,19 @@
           <div id="s8body" class="col">
             <div class="stack tight">
               <label for="gprompt" class="lbl">Prompt</label>
-              <div class="row"><input id="gprompt" class="text" type="text" autocomplete="off" value="The cat sat on the mat because it"><button id="gstart" class="btn pri">Start</button></div>
+              <div class="row"><input id="gprompt" class="pf-input" data-mono type="text" autocomplete="off" value="The cat sat on the mat because it"><button id="gstart" class="pf-btn" data-size="app" data-kind="primary">Start</button></div>
             </div>
-            <div class="stack tight"><span class="lbl">Text so far &middot; one chip per token with generated tokens in teal</span><div id="gtext" class="chips"></div></div>
+            <div class="stack tight"><span class="lbl">Text so far &middot; generated tokens are underlined</span><div id="gtext" class="pf-chips"></div></div>
             <div class="controls">
-              <div class="stack tight grow">
-                <label for="gtemp" class="lbl">Temperature &middot; <span id="gtempText">1.0</span></label>
-                <input id="gtemp" type="range" min="0.1" max="2" step="0.1" value="1">
-              </div>
-              <div class="stack tight grow">
-                <label for="gk" class="lbl">Top K &middot; only the <span id="gkText">40</span> most likely tokens can be picked</label>
-                <input id="gk" type="range" min="1" max="100" step="1" value="40">
-              </div>
-              <button id="gsample" class="btn pri">Sample next token</button>
-              <button id="ggreedy" class="btn">Take the top token</button>
+              <label class="pf-range grow">Temperature<output id="gtempText">1.0</output><input id="gtemp" type="range" min="0.1" max="2" step="0.1" value="1"></label>
+              <label class="pf-range grow">Top K: the most likely tokens that can be picked<output id="gkText">40</output><input id="gk" type="range" min="1" max="100" step="1" value="40"></label>
+              <button id="gsample" class="pf-btn" data-size="app" data-kind="primary">Sample next token</button>
+              <button id="ggreedy" class="pf-btn" data-size="app">Take the top token</button>
             </div>
             <div id="gout" class="col"></div>
             <div class="controls">
-              <div class="stack tight"><span class="lbl">Layer</span><div id="glayers" class="chips"></div></div>
-              <div class="stack tight"><span class="lbl">Head</span><div id="gheads" class="chips"></div></div>
+              <div class="stack tight"><span class="lbl">Layer</span><div id="glayers" class="pf-chips"></div></div>
+              <div class="stack tight"><span class="lbl">Head</span><div id="gheads" class="pf-chips"></div></div>
             </div>
             <div id="gattn" class="col"></div>
           </div>
@@ -148,7 +134,7 @@
     </section>
   </div>
 
-  <p class="foot">Computed live in this page from published model weights using transformers.js for tokenization.</p>
+  <footer class="pf-footer"><span>SmolLM2-135M, Apache-2.0. Tokenized with transformers.js.</span><a href="https://github.com/illideristudios/swe-concepts">GitHub <span aria-hidden="true">↗</span></a></footer>
 </main>
 </body>
 </html>

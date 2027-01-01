@@ -2,6 +2,8 @@
 // Supports yaw and pitch rotation alongside perspective projection and zoom and pan.
 // Function paint renders each frame using three-dimensional coordinates.
 
+import { C } from './ui.js';
+
 export function createScene(canvas, paint) {
   const home = { yaw: -0.7, pitch: 0.3 };
   const rot = { ...home }, view = { zoom: 1, x: 0, y: 0 }; // View coordinates track pan offset in pixels.
@@ -28,7 +30,7 @@ export function createScene(canvas, paint) {
     }
     const g = canvas.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#0a0d10';
+    g.fillStyle = C.paper;
     g.fillRect(0, 0, w, h);
     const proj = projector(w, h);
     const line = (a, b, col, lw, dash) => {
